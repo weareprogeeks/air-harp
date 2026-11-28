@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Air Harp</title>
+<style>
+  :root { color-scheme: dark; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #04050a; }
+  body {
+    font-family: "Avenir Next", Avenir, "Segoe UI", Futura, system-ui, sans-serif;
+    color: #e8ecf4; -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent; touch-action: none;
+  }
+  #stage { position: fixed; inset: 0; }
+  #cam {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; transform: scaleX(-1);
+    filter: brightness(.52) saturate(.85) contrast(1.05);
+  }
+  #fx { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* ---------- start overlay ---------- */
+  #start {
+    position: absolute; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 26px; text-align: center; padding: 24px;
+    background: radial-gradient(120% 90% at 50% 20%, #0b1024 0%, #04050a 70%);
+  }
+  #start h1 {
+    font-size: clamp(40px, 9vw, 84px); font-weight: 700; letter-spacing: .28em;
+    text-indent: .28em; text-transform: uppercase;
+    background: linear-gradient(100deg, #6ff7ff 0%, #b78bff 45%, #ff7ad9 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 22px rgba(120, 200, 255, .35));
+  }
+  #start .tag {
+    font-size: clamp(15px, 3.2vw, 19px); font-style: italic; letter-spacing: .3em;
+    text-indent: .3em; color: #8be9ff; opacity: .85; margin-top: -12px;
+    text-shadow: 0 0 18px rgba(80, 200, 255, .4);
+  }
+  #start .sub {
+    font-size: clamp(13px, 2.6vw, 16px); letter-spacing: .12em; color: #9fb0c9;
+    max-width: 34em; line-height: 1.9;
+  }
+  #go {
+    margin-top: 6px; padding: 16px 44px; font: inherit; font-size: 15px;
+    letter-spacing: .22em; text-indent: .22em; text-transform: uppercase;
+    color: #dff6ff; background: rgba(70, 140, 255, .08);
+    border: 1px solid rgba(130, 210, 255, .55); border-radius: 999px; cursor: pointer;
+    box-shadow: 0 0 24px rgba(80, 180, 255, .25), inset 0 0 18px rgba(80, 180, 255, .12);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  #go:active { transform: scale(.96); }
+  #err {
+    display: none; max-width: 34em; font-size: 13px; line-height: 1.7;
+    color: #ffb4b4; letter-spacing: .04em;
+  }
+  #load { display: none; font-size: 12px; letter-spacing: .3em; text-indent: .3em; color: #6f829e; text-transform: uppercase; }
+
+  /* ---------- in-play UI ---------- */
+  .hud { position: absolute; z-index: 5; display: flex; gap: 10px; opacity: 0; transition: opacity .4s ease; }
+  body.playing .hud { opacity: 1; }
+  #hud-right { left: 10px; right: 10px; justify-content: center; flex-wrap: wrap; gap: 8px; bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .pill {
+    padding: 8px 13px; font-size: 11px; letter-spacing: .12em; text-indent: .12em;
+    text-transform: uppercase; color: #b9c9de; background: rgba(10, 16, 30, .55);
+    border: 1px solid rgba(150, 180, 220, .22); border-radius: 999px;
+    backdrop-filter: blur(6px); cursor: pointer; font-family: inherit;
+  }
+  .pill.on { color: #dff6ff; border-color: rgba(120,230,255,.8); box-shadow: 0 0 14px rgba(80,200,255,.35); }
+  .pill:active { transform: scale(.95); }
+  #help {
+    position: absolute; z-index: 6; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); width: min(92vw, 460px);
+    padding: 16px 20px; border-radius: 14px; font-size: 13px; line-height: 2;
+    letter-spacing: .06em; color: #c8d6ea; background: rgba(8, 12, 24, .82);
+    border: 1px solid rgba(150, 180, 220, .18); backdrop-filter: blur(8px);
+    display: none;
+  }
+  #help b { color: #8be9ff; font-weight: 600; }
+  #help.on { display: block; }
+</style>
+</head>
+<body>
+  <div id="stage">
+    <video id="cam" playsinline muted></video>
+    <canvas id="fx"></canvas>
+
+    <div id="start">
+      <h1>Air Harp</h1>
+      <p class="tag">Hard nahi easy h</p>
+      <p class="sub">
+        Draw strings of light between your hands. Pluck them with a finger.
+        The longer the string, the lower the note.
+      </p>
+      <button id="go">Turn on camera</button>
+      <div id="load">loading hand tracking</div>
+      <p id="err"></p>
+    </div>
+
+    <div class="hud" id="hud-right">
+      <button class="pill" id="btn-scale">Scale</button>
+      <button class="pill" id="btn-key">Key C</button>
+      <button class="pill" id="btn-voice">Harp</button>
+      <button class="pill" id="btn-drone">Drone</button>
+      <button class="pill" id="btn-echo">Echo</button>
+      <button class="pill" id="btn-loop">Loop</button>
+      <button class="pill" id="btn-help">How</button>
+      <button class="pill" id="btn-clear">Clear</button>
+    </div>
+    <div id="help">
+      <b>Draw</b> — pinch thumb + finger on both hands, pull apart, let go.<br>
+      <b>Pluck</b> — brush a string with a fingertip.<br>
+      <b>Sparks</b> — flick fast across a string.<br>
+      <b>Light show</b> — fast moves paint ribbons; plucks fire shockwaves; the aurora breathes with your sound.<br>
+      <b>Scale / Key</b> — strings snap to notes; try the Bhairav or Yaman scales.<br>
+      <b>Voice</b> — Harp, Sitar, Bell. <b>Drone</b> — tanpura bed on your key.<br>
+      <b>Loop</b> — plays 8 seconds of your plucks back; tap again to stop.
+    </div>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
