@@ -8,4 +8,4 @@ The MIT license in `LICENSE` covers Air Harp's own code (`index.html`, `app.js`,
 
 ## Hand landmarker model (not included)
 
-The hand tracking model `hand_landmarker.task` is not stored in this repository. `scripts/fetch-model.sh` downloads it from Google's public model storage. Check Google's terms for that model before redistributing it.
+The hand tracking model `hand_landmarker.task` is not stored in this repository. `scripts/fetch-model.sh` downloads it from Google's public model storage. The license terms of this model were not verified from a Google license file when this repository was prepared. They are not covered by this repository's MIT license. Check Google's current terms before redistributing the model or using it commercially.

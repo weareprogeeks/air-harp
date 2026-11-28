@@ -48,8 +48,12 @@ Open http://localhost:8000 and tap "Turn on camera". Do not open `index.html` as
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Good first ideas: new voices and scales, mobile performance, accessibility, tests, and a no-camera mouse or touch mode.
 
-## License
+## License and third-party terms
 
-MIT, see [LICENSE](LICENSE). Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **First-party code, MIT:** `index.html`, `app.js`, `scripts/`, `README.md` and `CONTRIBUTING.md` are MIT licensed, copyright ProGeeks. See [LICENSE](LICENSE).
+- **MediaPipe Tasks Vision, Apache-2.0:** the files in `vendor/` (`vision_bundle.mjs`, `vision_wasm_internal.js`, `vision_wasm_internal.wasm`) come from Google's MediaPipe and keep their own Apache License 2.0. Text: `vendor/LICENSE-MediaPipe-Apache-2.0.txt`.
+- **Hand landmarker model, not covered by this repo's MIT license:** `hand_landmarker.task` is Google's model. It is not stored here. `scripts/fetch-model.sh` downloads it from Google's public model storage, and Google's terms for that model apply. We have not confirmed those terms from a Google license file, so check them yourself before redistributing the model or using it commercially.
+
+The MIT license does not extend to the vendored MediaPipe files or the model. Details: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Built by [ProGeeks](https://progeeks.in).
